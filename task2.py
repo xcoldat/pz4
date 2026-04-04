@@ -1,7 +1,7 @@
 import json
 import os
 
-FILENAME = 'tasks.json'
+FILENAME = 'task.json'
 
 def load_tasks():
     if not os.path.exists(FILENAME):
@@ -23,14 +23,29 @@ def save_tasks(tasks):
 def generate_id(tasks):
     return max((task['id'] for task in tasks), default=0) + 1
 
+def validate_priority(priority_str):
+    try:
+        priority = int(priority_str)
+        if 1 <= priority <= 5:
+            return priority
+        print("Ошибка: Важность должна быть от 1 до 5.")
+        return None
+    except ValueError:
+        print("Ошибка: Введите корректное число (1-5).")
+        return None
+
 def add_task(tasks):
     title = input("Название задачи: ").strip()
     description = input("Описание: ").strip()
+    priority = validate_priority(input("Важность (1-5, где 1 - очень важно): ").strip())
+    if priority is None:
+        return
     new_task = {
         'id': generate_id(tasks),
         'title': title,
         'description': description,
-        'completed': False
+        'completed': False,
+        'priority': priority
     }
     tasks.append(new_task)
     save_tasks(tasks)
@@ -42,8 +57,8 @@ def view_tasks(tasks):
         return
     print("Список задач:")
     for t in tasks:
-        status = "Выполнено" if t['completed'] else "В процессе"
-        print(f"{t['id']}. [{status}] {t['title']} — {t['description']}")
+        status = "[Выполнена]" if t['completed'] else "[В процессе]"
+        print(f"{t['id']}. {status} Важность: {t['priority']} | {t['title']} — {t['description']}")
 
 def complete_task(tasks):
     try:
@@ -98,7 +113,7 @@ def main():
         elif choice == '4':
             delete_task(tasks)
         elif choice == '5':
-            print("Завершение работы...")
+            print("До свидания!")
             break
         else:
             print("Неверный выбор.")
