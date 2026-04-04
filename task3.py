@@ -77,7 +77,7 @@ def view_students(students):
     if not students:
         print("Список студентов пуст.")
         return
-    print("\nСписок студентов:")
+    print("Список студентов:")
     for s in students:
         print(f"{s['id']}. {s['name']}, {s['age']} лет, группа {s['group']}")
 
@@ -87,7 +87,7 @@ def search_student(students):
     if not results:
         print("Ничего не найдено.")
         return
-    print(f"\nНайдено: {len(results)}")
+    print(f"Найдено: {len(results)}")
     for s in results:
         print(f"{s['id']}. {s['name']}, группа {s['group']}")
 
@@ -101,6 +101,26 @@ def calculate_average(students):
                 else:
                     avg = sum(s['grades']) / len(s['grades'])
                     print(f"Средний балл {s['name']}: {avg:.2f}")
+                return
+        print("Студент с таким ID не найден.")
+    except ValueError:
+        print("Ошибка: Введите корректный числовой ID.")
+
+def add_grades_to_student(students):
+    try:
+        student_id = int(input("Введите ID студента: "))
+        for s in students:
+            if s['id'] == student_id:
+                print(f"Студент: {s['name']}, текущие оценки: {s['grades']}")
+                grades_input = input("Введите новые оценки (через запятую, 2-5): ").strip()
+                new_grades = validate_grades(grades_input)
+                if new_grades is None:
+                    return
+                s['grades'].extend(new_grades)
+                save_students(students)
+                print(f"Добавлено оценок: {len(new_grades)}. Всего оценок: {len(s['grades'])}")
+                avg = sum(s['grades']) / len(s['grades'])
+                print(f"Новый средний балл: {avg:.2f}")
                 return
         print("Студент с таким ID не найден.")
     except ValueError:
@@ -132,8 +152,9 @@ def main():
         print("2. Просмотреть всех")
         print("3. Поиск по имени/группе")
         print("4. Рассчитать средний балл")
-        print("5. Экспорт в CSV")
-        print("6. Выйти")
+        print("5. Добавить оценки студенту")
+        print("6. Экспорт в CSV")
+        print("7. Выйти")
         
         choice = input("Выберите действие: ").strip()
         
@@ -146,8 +167,10 @@ def main():
         elif choice == '4':
             calculate_average(students)
         elif choice == '5':
-            export_to_csv(students)
+            add_grades_to_student(students)
         elif choice == '6':
+            export_to_csv(students)
+        elif choice == '7':
             print("До свидания!")
             break
         else:
